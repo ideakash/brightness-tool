@@ -1,0 +1,58 @@
+# Builds BrightnessTool-Setup.exe on Windows and publishes it as a GitHub Release.
+# Run it from the Actions tab ("Run workflow", type a version like 1.0.0),
+# or push a tag such as v1.0.0.
+name: Release Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # needed to create the release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out version
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then v="${{ github.event.inputs.version }}"; else v="${GITHUB_REF_NAME#v}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover tests
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build exe and installer
+        shell: cmd
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+        run: packaging\build_exe.bat
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: Brightness Tool ${{ steps.ver.outputs.version }}
+          files: dist/BrightnessTool-Setup.exe
+          generate_release_notes: true
+          body: |
+            **Download `BrightnessTool-Setup.exe` below and run it.** No admin rights or Python needed.
+
+            Windows may show "Windows protected your PC" because the installer is not code-signed yet:
+            click **More info → Run anyway**.
