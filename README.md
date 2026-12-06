@@ -12,6 +12,22 @@ Control the brightness of your laptop screen and all your external monitors from
 
 All versions: [Releases page](https://github.com/ideakash/brightness-tool/releases). To uninstall, go to **Settings → Apps**.
 
+## Screenshots
+
+**One slider for every screen**, with per-screen sliders and presets:
+
+![Main window: All screens slider, per-screen sliders and presets](docs/screenshots/03-control.png)
+
+**Match your screens by eye** during the two-step setup:
+
+![Calibration: matching each monitor to the reference screen](docs/screenshots/02-calibrate.png)
+
+**Learns your habits** and shows them on a timeline:
+
+![Usage timeline: brightness chosen through the day and the learned pattern](docs/screenshots/04-timeline.png)
+
+More in [docs/screenshots](docs/screenshots).
+
 ## What it does
 
 1. **Finds your screens.** It finds the laptop screen and every external monitor and checks which ones it can control.
